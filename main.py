@@ -37,13 +37,21 @@ SECRET_TOKEN = os.environ.get("BOOKSTORE_ADMIN_TOKEN")
 
 app = FastAPI(title="Vulnerable Bookstore")
 
-# VULN: wide-open CORS with credentials allowed
+# FIX (CORS): only the origins we actually serve the frontend from may call the API with
+# credentials. Override with a comma-separated list in BOOKSTORE_ALLOWED_ORIGINS.
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "BOOKSTORE_ALLOWED_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000"
+    ).split(",")
+    if origin.strip()
+]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
 OLLAMA_URL = "http://localhost:11434/api/generate"

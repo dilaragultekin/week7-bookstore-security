@@ -85,3 +85,16 @@ def test_requests_is_not_the_vulnerable_version():
 
     major, minor, *_ = (int(p) for p in requests.__version__.split("."))
     assert (major, minor) >= (2, 33)
+
+
+# --- Fix 4 (SAST): CORS ----------------------------------------------------------------------
+
+
+def test_cors_rejects_unknown_origin():
+    r = client.get("/books", headers={"Origin": "https://evil.example"})
+    assert "access-control-allow-origin" not in r.headers
+
+
+def test_cors_allows_own_frontend():
+    r = client.get("/books", headers={"Origin": "http://localhost:8000"})
+    assert r.headers["access-control-allow-origin"] == "http://localhost:8000"
