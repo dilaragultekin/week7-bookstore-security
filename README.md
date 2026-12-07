@@ -1,29 +1,36 @@
-# Starter — Vulnerable Bookstore
+# Week 7 — Vulnerable Bookstore: scanned, fixed, injection-tested
 
-⚠️ **This app contains INTENTIONAL vulnerabilities** for the scan-and-fix exercise.
-Do **not** deploy it or reuse this code in real projects. The planted issues are listed
-in the header of `main.py` — that's your answer key.
+The starter for "Security in the Age of AI" (a deliberately vulnerable FastAPI bookstore).
+The git tag `vulnerable` is the original starter; `main` has the fixes. See **writeup.md**.
 
 ## Setup
 ```bash
 pip install -r requirements.txt
-pytest                      # 3 tests should pass
+pytest                      # 18 tests
 uvicorn main:app --reload   # http://localhost:8000  (docs at /docs)
 ```
+Configuration comes from environment variables (see `.env.example`); nothing secret is in the code.
 
-## Scan
+## Scans
 ```bash
-semgrep scan --config auto
+bash scan.sh   # Semgrep (auto + p/secrets + p/xss + local rules in semgrep-rules/) and pip-audit
 ```
-Scan the backend code, `static/index.html`, `requirements.txt`, and config for secrets.
+Results: `evidence/semgrep-{before,after}.txt`, `evidence/pip-audit-{before,after}.txt`.
+
+## Prompt-injection demo (needs Ollama with llama3.1:8b)
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run_injection_demo.ps1
+```
+Runs the same attacks against the `vulnerable` tag (port 8001) and `main` (port 8002) and writes
+`evidence/injection-{before,after}.txt`.
 
 ## Endpoints
 - `GET /books?q=...`, `GET /books/{id}`
 - `POST /reviews` `{ "book_id": 1, "text": ... }`, `GET /reviews/{id}`
-- `POST /summarize-review` `{ "text": ... }` — needs Ollama running (`llama3.1:8b`) for
-  the prompt-injection exercise
+- `POST /summarize-review` `{ "text": ... }`
 
 ## Files
-- `main.py` — the vulnerable app (planted-issue list in the header)
-- `static/index.html` — frontend with an XSS sink
-- `test_main.py` — pytest suite (non-LLM paths)
+- `main.py` — the app; `static/index.html` + `static/app.js` — frontend
+- `test_main.py`, `conftest.py` — 18 tests (temporary DB per test; the LLM is faked in tests)
+- `semgrep-rules/` — two local Semgrep rules for issues the registry rules miss
+- `evidence/` — scan outputs, exploit runs, `attack.py`
