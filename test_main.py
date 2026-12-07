@@ -75,3 +75,13 @@ def test_secrets_are_read_from_environment(monkeypatch):
         monkeypatch.delenv("BOOKSTORE_API_KEY")
         monkeypatch.delenv("BOOKSTORE_ADMIN_TOKEN")
         importlib.reload(main)
+
+
+# --- Fix 3 (SCA): outdated dependency ------------------------------------------------------
+
+
+def test_requests_is_not_the_vulnerable_version():
+    import requests
+
+    major, minor, *_ = (int(p) for p in requests.__version__.split("."))
+    assert (major, minor) >= (2, 33)
