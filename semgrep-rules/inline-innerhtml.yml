@@ -1,0 +1,21 @@
+rules:
+  - id: inline-script-innerhtml
+    languages: [generic]
+    paths:
+      include: ["*.html"]
+    severity: ERROR
+    message: >-
+      innerHTML is assigned a value built at runtime inside an inline <script>. If that value
+      contains user input (e.g. review text from the API) this is a DOM/stored XSS sink. Build
+      nodes with createElement/textContent instead.
+    metadata:
+      category: security
+      subcategory: [vuln]
+      cwe: "CWE-79: Improper Neutralization of Input During Web Page Generation (XSS)"
+      note: >-
+        Local rule. Semgrep's JavaScript rules (insecure-innerhtml, insecure-document-method)
+        only analyse .js files, not JavaScript embedded in an HTML file.
+    patterns:
+      - pattern: $EL.innerHTML = $...VALUE;
+      - pattern-not: $EL.innerHTML = "...";
+      - pattern-not: $EL.innerHTML = '...';

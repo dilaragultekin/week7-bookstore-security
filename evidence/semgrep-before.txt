@@ -1,0 +1,85 @@
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 12 files tracked by git with 1081 Code rules:
+                                                                                                                        
+  Language      Rules   Files          Origin      Rules                                                                
+ ─────────────────────────────        ───────────────────                                                               
+  <multilang>      63      12          Community    1079                                                                
+  python          244       3          Custom          2                                                                
+  bash              4       1                                                                                           
+  html              1       1                                                                                           
+                                                                                                                        
+                   
+                   
+┌─────────────────┐
+│ 6 Code Findings │
+└─────────────────┘
+           
+    main.py
+   ❯❯❱ semgrep-rules.hardcoded-secret-assignment
+          ❰❰ Blocking ❱❱
+          Hardcoded secret in source: 'API_KEY' is assigned a string literal. Anyone with read access to the
+          repository (or its history) gets the credential. Load it from the environment or a secret manager 
+          instead, and rotate the leaked value.                                                             
+                                                                                                            
+           33┆ API_KEY = "sk-live-8f3c1d9e2b7a4f60bookstore-demo-key"
+            ⋮┆----------------------------------------
+   ❯❯❱ semgrep-rules.hardcoded-secret-assignment
+          ❰❰ Blocking ❱❱
+          Hardcoded secret in source: 'SECRET_TOKEN' is assigned a string literal. Anyone with read access to
+          the repository (or its history) gets the credential. Load it from the environment or a secret      
+          manager instead, and rotate the leaked value.                                                      
+                                                                                                             
+           34┆ SECRET_TOKEN = "supersecret-admin-token"
+   
+    ❯❱ python.fastapi.security.wildcard-cors.wildcard-cors
+          ❰❰ Blocking ❱❱
+          CORS policy allows any origin (using wildcard '*'). This is insecure and should be avoided.
+          Details: https://sg.run/KxApY                                                              
+                                                                                                     
+           41┆ allow_origins=["*"],
+   
+    ❯❱ python.lang.security.audit.formatted-sql-query.formatted-sql-query
+          ❰❰ Blocking ❱❱
+          Detected possible formatted SQL query. Use parameterized queries instead.
+          Details: https://sg.run/EkWw                                             
+                                                                                   
+          102┆ rows = conn.execute(query).fetchall()
+   
+   ❯❯❱ python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
+          ❰❰ Blocking ❱❱
+          Avoiding SQL string concatenation: untrusted input concatenated with raw SQL query can result in SQL
+          Injection. In order to execute raw query safely, prepared statement should be used. SQLAlchemy      
+          provides TextualSQL to easily used prepared statement with named parameters. For complex SQL        
+          composition, use SQL Expression Language or Schema Definition Language. In most cases, SQLAlchemy   
+          ORM will be a better option.                                                                        
+          Details: https://sg.run/2b1L                                                                        
+                                                                                                              
+          102┆ rows = conn.execute(query).fetchall()
+                     
+    static/index.html
+   ❯❯❱ semgrep-rules.inline-script-innerhtml
+          ❰❰ Blocking ❱❱
+          innerHTML is assigned a value built at runtime inside an inline <script>. If that value contains
+          user input (e.g. review text from the API) this is a DOM/stored XSS sink. Build nodes with      
+          createElement/textContent instead.                                                              
+                                                                                                          
+           16┆ box.innerHTML = reviews.map(t => '<p>' + t + '</p>').join('');
+
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 6 (6 blocking)
+ • Rules run: 311
+ • Targets scanned: 12
+ • Parsed lines: ~100.0%
+ • Scan skipped: 
+   ◦ Matching --exclude patterns: 1
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+Ran 311 rules on 12 files: 6 findings.
