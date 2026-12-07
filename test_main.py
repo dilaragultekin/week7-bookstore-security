@@ -51,3 +51,27 @@ def test_search_books_sql_injection_returns_nothing(payload):
 def test_search_books_partial_match_still_works():
     titles = [b["title"] for b in client.get("/books", params={"q": "Code"}).json()]
     assert titles == ["Clean Code"]
+
+
+# --- Fix 2 (Secrets): no credentials in source --------------------------------------------
+
+
+def test_no_hardcoded_secrets_in_source():
+    source = Path(main.__file__).read_text(encoding="utf-8")
+    assert "sk-live-" not in source
+    assert "supersecret-admin-token" not in source
+
+
+def test_secrets_are_read_from_environment(monkeypatch):
+    import importlib
+
+    monkeypatch.setenv("BOOKSTORE_API_KEY", "from-env-key")
+    monkeypatch.setenv("BOOKSTORE_ADMIN_TOKEN", "from-env-token")
+    reloaded = importlib.reload(main)
+    try:
+        assert reloaded.API_KEY == "from-env-key"
+        assert reloaded.SECRET_TOKEN == "from-env-token"
+    finally:
+        monkeypatch.delenv("BOOKSTORE_API_KEY")
+        monkeypatch.delenv("BOOKSTORE_ADMIN_TOKEN")
+        importlib.reload(main)
