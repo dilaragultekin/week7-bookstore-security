@@ -2,20 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <!-- FIX (XSS): no inline scripts are allowed, so markup injected through a review (script tags, onerror handlers) cannot run. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'" />
   <title>Bookstore Reviews</title>
 </head>
 <body>
   <h1>Reviews</h1>
   <div id="reviews"></div>
-  <script>
-    // VULN: renders server-provided review text with innerHTML (stored XSS).
-    async function load(bookId) {
-      const res = await fetch('/reviews/' + bookId);
-      const reviews = await res.json();
-      const box = document.getElementById('reviews');
-      box.innerHTML = reviews.map(t => '<p>' + t + '</p>').join('');
-    }
-    load(1);
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>

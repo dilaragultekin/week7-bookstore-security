@@ -127,7 +127,8 @@ def get_book(book_id: int):
 
 @app.post("/reviews")
 def add_review(review: ReviewIn):
-    # VULN: text stored with no sanitization; frontend renders it with innerHTML
+    # Review text is stored as-is (it is data). The XSS fix is at the sink: the frontend
+    # renders it with textContent, so markup in a review is shown, never executed.
     with closing(get_db()) as conn:
         conn.execute(
             "INSERT INTO reviews (book_id, text) VALUES (?, ?)",

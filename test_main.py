@@ -98,3 +98,20 @@ def test_cors_rejects_unknown_origin():
 def test_cors_allows_own_frontend():
     r = client.get("/books", headers={"Origin": "http://localhost:8000"})
     assert r.headers["access-control-allow-origin"] == "http://localhost:8000"
+
+
+# --- Fix 5 (XSS): review text is rendered as text ---------------------------------------
+
+
+def test_frontend_never_uses_innerhtml():
+    assert "innerHTML" not in (STATIC / "app.js").read_text(encoding="utf-8")
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    assert "innerHTML" not in html
+    assert "<script>" not in html  # no inline script, so CSP can forbid inline code
+    assert "Content-Security-Policy" in html
+
+
+def test_xss_payload_is_returned_as_plain_data():
+    payload = "<img src=x onerror=alert(document.cookie)>"
+    client.post("/reviews", json={"book_id": 2, "text": payload})
+    assert client.get("/reviews/2").json() == [payload]  # stored as data; app.js uses textContent
